@@ -59,32 +59,38 @@ int countComponents(int skip) {
 }
 
 int main() {
-	int n = 0, m = 0;
+    printf("==============================================================\n");
+    printf("  ECE2401 - Graph Classifier & Bipartite Verifier\n");
+    printf("==============================================================\n");
 
-    printf("Enter number of vertices and edges: ");
-	scanf("%d %d", &n, &m);
-	for (int i = 1; i <= m; i++) {
-		int u, v;
-		char t;
-        printf("Enter edge %d (u v type): ", i + 1);
-		scanf("%d %d %c", &u, &v, &t);
-		addEdge(u, v, t);
-	}
-	// Check for multiple edges
-	for (Edge* e1 = head; e1 != 0; e1 = e1->next) {
-		for (Edge* e2 = e1->next; e2 != 0; e2 = e2->next) {
-			if (sameConnection(e1, e2)) {
-				printf("NO\n");
-				return 0;
-			}
-		}
-	}
-	// Check connectivity
-	int components = countComponents(0);
-	if (components > 1) {
-		printf("NO\n");
-		return 0;
-	}
-	printf("YES\n");
-	return 0;
+    // ------------------------------------------------------- 1. INPUT ----
+    printf("Enter number of vertices (1-50): ");
+    if (scanf("%d", &n) != 1 || n < 1 || n > 50) {
+        printf("Invalid number of vertices.\n");
+        return 1;
+    }
+    int wanted;
+    printf("Enter number of edges (0-200): ");
+    if (scanf("%d", &wanted) != 1 || wanted < 0 || wanted > 200) {
+        printf("Invalid number of edges.\n");
+        return 1;
+    }
+    printf("Enter each edge as:  u v type   (type U = undirected, D = directed u->v)\n");
+    for (int i = 1; i <= wanted; i++) {
+        int u, v;
+        char t;
+        printf("  Edge %d: ", i);
+        if (scanf("%d %d %c", &u, &v, &t) != 3) {
+            printf("Input ended early.\n");
+            return 1;
+        }
+        if (t == 'u') t = 'U';
+        if (t == 'd') t = 'D';
+        if (u < 1 || u > n || v < 1 || v > n || (t != 'U' && t != 'D')) {
+            printf("  Invalid edge, please enter it again.\n");
+            i--;
+            continue;
+        }
+        addEdge(u, v, t);
+    }
 }
