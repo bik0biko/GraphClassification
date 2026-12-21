@@ -93,4 +93,49 @@ int main() {
         }
         addEdge(u, v, t);
     }
+
+    printf("\n--------------------------------------------------------------\n");
+    printf(" GIVEN GRAPH\n");
+    printf("--------------------------------------------------------------\n");
+    printf("V = { ");
+    for (int i = 1; i <= n; i++) printf("v%d%s", i, i < n ? ", " : " ");
+    printf("}\n|V| = %d   |E| = %d\nE = { ", n, m);
+    for (Edge* e = head; e != 0; e = e->next) {
+        if (e->type == 'D') printf("(%d,%d) ", e->u, e->v);
+        else                printf("{%d,%d} ", e->u, e->v);
+    }
+    printf("}\n");
+
+    // ------------------------------------- 2. CLASSIFICATION (Matrix) ----
+    bool hasU = false, hasD = false, hasLoop = false, hasMulti = false;
+    for (Edge* e = head; e != 0; e = e->next) {
+        if (e->type == 'U') hasU = true; else hasD = true;
+        if (e->u == e->v) hasLoop = true;
+        for (Edge* f = e->next; f != 0; f = f->next)
+            if (sameConnection(e, f)) hasMulti = true;
+    }
+
+    const char* kind;
+    if (hasU && hasD)       kind = "Mixed Graph";
+    else if (!hasD) {
+        if (hasLoop)        kind = "Pseudograph";
+        else if (hasMulti)  kind = "Multigraph";
+        else                kind = "Simple Graph";
+    }
+    else {
+        if (hasLoop)        kind = "Directed Pseudograph (directed edges + loops)";
+        else if (hasMulti)  kind = "Directed Multigraph";
+        else                kind = "Simple Directed Graph";
+    }
+    bool isSimpleUndirected = (!hasD && !hasLoop && !hasMulti);
+
+    printf("\n--------------------------------------------------------------\n");
+    printf(" STEP 1: GRAPH CLASSIFICATION\n");
+    printf("--------------------------------------------------------------\n");
+    printf("Edge types present : %s\n",
+        (hasU && hasD) ? "Both (undirected + directed)" :
+        hasD ? "Directed" : "Undirected");
+    printf("Multiple edges     : %s\n", hasMulti ? "YES" : "NO");
+    printf("Loops              : %s\n", hasLoop ? "YES" : "NO");
+    printf("Classification     : %s\n", kind);
 }
