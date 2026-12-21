@@ -138,4 +138,35 @@ int main() {
     printf("Multiple edges     : %s\n", hasMulti ? "YES" : "NO");
     printf("Loops              : %s\n", hasLoop ? "YES" : "NO");
     printf("Classification     : %s\n", kind);
+
+    // ---------------------------------------- 3. DEGREES & HANDSHAKING ----
+    int* deg = new int[n + 1];
+    int* indeg = new int[n + 1];
+    int* outdeg = new int[n + 1];
+    for (int i = 1; i <= n; i++) deg[i] = indeg[i] = outdeg[i] = 0;
+    for (Edge* e = head; e != 0; e = e->next) {
+        if (e->u == e->v) deg[e->u] += 2;      // a loop adds exactly 2
+        else { deg[e->u]++; deg[e->v]++; }
+        if (e->type == 'D') { outdeg[e->u]++; indeg[e->v]++; }
+    }
+
+    printf("\n--------------------------------------------------------------\n");
+    printf(" STEP 2: DEGREES AND THE HANDSHAKING THEOREM\n");
+    printf("--------------------------------------------------------------\n");
+    if (hasD) printf("Vertex   deg   in-deg   out-deg   Note\n");
+    else      printf("Vertex   deg   Note\n");
+    int sumDeg = 0, sumIn = 0, sumOut = 0;
+    for (int i = 1; i <= n; i++) {
+        sumDeg += deg[i]; sumIn += indeg[i]; sumOut += outdeg[i];
+        const char* note = "";
+        if (deg[i] == 0) note = "Isolated vertex";
+        else if (deg[i] == 1) note = "Pendant vertex";
+        if (hasD) printf("%-8d %-5d %-8d %-9d %s\n", i, deg[i], indeg[i], outdeg[i], note);
+        else      printf("%-8d %-5d %s\n", i, deg[i], note);
+    }
+    printf("Sum of degrees = %d,  2|E| = %d  -> Handshaking Theorem %s\n",
+        sumDeg, 2 * m, sumDeg == 2 * m ? "VERIFIED" : "FAILED");
+    if (hasD && !hasU)
+        printf("Sum in-deg = %d, Sum out-deg = %d, |E| = %d -> Directed relation %s\n",
+            sumIn, sumOut, m, (sumIn == m && sumOut == m) ? "VERIFIED" : "FAILED");
 }
