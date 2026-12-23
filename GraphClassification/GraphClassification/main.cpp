@@ -266,4 +266,16 @@ int main() {
         }
         if (!found) printf("The graph is not Kn, Cn, Wn or Km,n.\n");
     }
+
+    // ------------------------------------------------- clean up ----------
+    delete[] deg; delete[] indeg; delete[] outdeg; delete[] color;
+    while (head != 0) {
+        Edge* t = head;
+        head = head->next;
+        delete t;
+    }
+    printf("\n==============================================================\n");
+    printf("  Analysis complete.\n");
+    printf("==============================================================\n");
+    return 0;
 }
