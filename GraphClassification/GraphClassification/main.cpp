@@ -169,4 +169,50 @@ int main() {
     if (hasD && !hasU)
         printf("Sum in-deg = %d, Sum out-deg = %d, |E| = %d -> Directed relation %s\n",
             sumIn, sumOut, m, (sumIn == m && sumOut == m) ? "VERIFIED" : "FAILED");
+
+    // ------------------------------------ 4. BIPARTITE (2-COLORING) ------
+    int* color = new int[n + 1];       // -1 = neutral, 0 = Color 1, 1 = Color 2
+    for (int i = 1; i <= n; i++) color[i] = -1;
+    for (int s = 1; s <= n; s++) {
+        if (color[s] != -1) continue;
+        color[s] = 0;                              // Rule 1: select & seed
+        bool changed = true;
+        while (changed) {                          // Rules 2 & 4: propagate/iterate
+            changed = false;
+            for (Edge* e = head; e != 0; e = e->next) {
+                int a = color[e->u], b = color[e->v];
+                if (a != -1 && b == -1) { color[e->v] = 1 - a; changed = true; }
+                else if (b != -1 && a == -1) { color[e->u] = 1 - b; changed = true; }
+            }
+        }
+    }
+    int conflicts = 0;                             // Rule 3: verify
+    for (Edge* e = head; e != 0; e = e->next)
+        if (color[e->u] == color[e->v]) conflicts++;
+    bool bipartite = (conflicts == 0);
+
+    printf("\n--------------------------------------------------------------\n");
+    printf(" STEP 3: BIPARTITE TEST (2-COLORING ALGORITHM)\n");
+    printf("--------------------------------------------------------------\n");
+    int size1 = 0, size2 = 0;
+    printf("Colors: ");
+    for (int i = 1; i <= n; i++) {
+        printf("v%d=%s ", i, color[i] == 0 ? "C1" : "C2");
+        if (color[i] == 0) size1++; else size2++;
+    }
+    printf("\n");
+    if (bipartite) {
+        printf("Result: BIPARTITE (no edge joins two vertices of the same color)\n");
+        printf("V1 = { ");
+        for (int i = 1; i <= n; i++) if (color[i] == 0) printf("v%d ", i);
+        printf("}\nV2 = { ");
+        for (int i = 1; i <= n; i++) if (color[i] == 1) printf("v%d ", i);
+        printf("}\n");
+    }
+    else {
+        printf("Result: NOT BIPARTITE. Conflicting edges (same color on both ends):\n");
+        for (Edge* e = head; e != 0; e = e->next)
+            if (color[e->u] == color[e->v])
+                printf("  v%d - v%d%s\n", e->u, e->v, e->u == e->v ? "  (loop)" : "");
+    }
 }
