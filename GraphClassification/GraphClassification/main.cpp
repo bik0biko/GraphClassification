@@ -215,4 +215,55 @@ int main() {
             if (color[e->u] == color[e->v])
                 printf("  v%d - v%d%s\n", e->u, e->v, e->u == e->v ? "  (loop)" : "");
     }
+
+    // ------------------------------------------ 5. SPECIAL GRAPHS --------
+    printf("\n--------------------------------------------------------------\n");
+    printf(" STEP 4: SPECIAL GRAPH RECOGNITION (Kn, Cn, Wn, Km,n)\n");
+    printf("--------------------------------------------------------------\n");
+    if (!isSimpleUndirected) {
+        printf("Skipped: special graphs are defined as SIMPLE UNDIRECTED graphs.\n");
+    }
+    else {
+        bool found = false;
+        // Complete graph Kn: exactly one edge for every pair of vertices
+        if (m == n * (n - 1) / 2) {
+            printf("-> Complete graph K%d  (%d edges = n(n-1)/2)\n", n, m);
+            found = true;
+        }
+        // Cycle Cn: n >= 3, every vertex has degree 2, connected, n edges
+        bool allTwo = true;
+        for (int i = 1; i <= n; i++) if (deg[i] != 2) allTwo = false;
+        if (n >= 3 && m == n && allTwo && countComponents(0) == 1) {
+            printf("-> Cycle C%d  (n edges, every degree = 2, connected)\n", n);
+            found = true;
+        }
+        // Wheel Wk (k+1 vertices): hub of degree k, rim vertices of degree 3,
+        // and the rim (graph without the hub) is one connected cycle
+        if (n >= 4 && m == 2 * (n - 1)) {
+            if (n == 4 && m == 6) {
+                printf("-> Wheel W3  (K4 is also the wheel on a triangle + hub)\n");
+                found = true;
+            }
+            else {
+                int hub = 0, hubs = 0;
+                bool rimOk = true;
+                for (int i = 1; i <= n; i++) {
+                    if (deg[i] == n - 1) { hub = i; hubs++; }
+                    else if (deg[i] != 3) rimOk = false;
+                }
+                if (hubs == 1 && rimOk && countComponents(hub) == 1) {
+                    printf("-> Wheel W%d  (hub v%d joined to all %d rim vertices)\n",
+                        n - 1, hub, n - 1);
+                    found = true;
+                }
+            }
+        }
+        // Complete bipartite Km,n: bipartite and every cross pair is an edge
+        if (bipartite && m > 0 && size1 >= 1 && size2 >= 1 && m == size1 * size2) {
+            printf("-> Complete bipartite K%d,%d  (%d x %d = %d edges)\n",
+                size1, size2, size1, size2, m);
+            found = true;
+        }
+        if (!found) printf("The graph is not Kn, Cn, Wn or Km,n.\n");
+    }
 }
